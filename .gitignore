@@ -1,0 +1,30 @@
+# Compiled class files & build outputs
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Local H2 Database storage files
+data/
+*.mv.db
+*.trace.db
+
+# Logs
+logs/
+*.log
+
+# IDE specific files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS specific files
+Thumbs.db
+.DS_Store
+# Environment variables and secrets
+.env
+.env.*
+!.env.example

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-4">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center fw-bold" th:href="@{/medicines}">
+            <i class="bi bi-capsule-pill me-2 fs-4"></i>
+            MediStock
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+                aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/medicines}">
+                        <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                    </a>
+                </li>
+                <!-- Restricted to Administrators -->
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/medicines/new}">
+                        <i class="bi bi-plus-circle me-1"></i> Add Medicine
+                    </a>
+                </li>
+                <!-- Restricted to Administrators -->
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/users}">
+                        <i class="bi bi-people me-1"></i> User Management
+                    </a>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-2">
+                <!-- System Status Indicator -->
+                <a th:href="@{/actuator/health}" target="_blank" class="badge bg-success text-white text-decoration-none py-2 px-2 d-none d-md-inline-block" title="System Health Actuator">
+                    <i class="bi bi-heart-pulse-fill me-1"></i> System OK
+                </a>
+
+                <!-- Logged In User Profile & Logout -->
+                <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-2 ms-2">
+                    <div class="text-white text-end d-none d-sm-block">
+                        <div class="small fw-bold" sec:authentication="name">Username</div>
+                        <div class="badge bg-light text-dark py-0 px-2" style="font-size: 0.72rem;">
+                            <span sec:authorize="hasRole('ADMIN')"><i class="bi bi-shield-shaded text-danger me-1"></i>Administrator</span>
+                            <span sec:authorize="hasRole('PHARMACIST')"><i class="bi bi-prescription text-info me-1"></i>Pharmacist</span>
+                        </div>
+                    </div>
+
+                    <!-- CSRF-protected POST Logout Form -->
+                    <form th:action="@{/logout}" method="post" class="d-inline m-0">
+                        <button type="submit" class="btn btn-outline-light btn-sm d-flex align-items-center" title="Sign Out">
+                            <i class="bi bi-box-arrow-right me-1"></i>
+                            <span class="d-none d-md-inline">Logout</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Fallback if unauthenticated -->
+                <div sec:authorize="!isAuthenticated()" class="ms-2">
+                    <a th:href="@{/login}" class="btn btn-light btn-sm fw-semibold">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+</body>
+</html>
