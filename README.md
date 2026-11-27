@@ -2,6 +2,8 @@
 
 A production-grade, beginner-friendly pharmacy inventory management application built with **Java 17, Spring Boot 3.x, Thymeleaf, Spring Data JPA, H2 Database, Docker, Jenkins, and Kubernetes (Minikube)**.
 
+> 📖 **Comprehensive Project & DevOps Guide**: For a detailed breakdown of how MediStock was built, its full technology stack, and how **Git, Maven, Jenkins, and Docker** connect end-to-end, see [`PROJECT_DOCUMENTATION.md`](file:///c:/Users/3410/OneDrive/Desktop/MediStock/PROJECT_DOCUMENTATION.md).
+
 ---
 
 ## 📌 Project Overview
@@ -31,6 +33,41 @@ MediStock enables pharmacies and healthcare dispensaries to:
 | **Containerization** | Docker (Multi-stage build) | Secure non-root lightweight image |
 | **CI/CD Pipeline** | Jenkins (Declarative Pipeline) | Automated checkout, test, build, containerization & deployment |
 | **Orchestration** | Kubernetes & Minikube | Namespace, Deployment, Service, and PVC |
+
+---
+
+## 🔄 DevOps Architecture & Tool Roles
+
+| Tool | Purpose in MediStock | Example in MediStock |
+|---|---|---|
+| **Maven** | Builds the Java application and runs tests. | Checks whether the medicine management code works correctly. |
+| **Docker** | Packages the application and its runtime into a container image. | Runs MediStock in a consistent environment. |
+| **Jenkins** | Automates the build, test, and Docker image creation steps. | Automatically checks your code whenever you trigger a pipeline. |
+| **GitHub** | Stores your source code and Jenkinsfile. | Jenkins retrieves your project from your repository. |
+
+### How the Tools Work Together in MediStock
+
+```
+[1. GitHub]
+   └── Stores source code and Jenkinsfile in https://github.com/mounikabezawada/MediStock.git
+         │
+         ▼
+[2. Jenkins]
+   └── Triggers pipeline and pulls code from GitHub (SCM)
+         │
+         ▼
+[3. Maven]
+   └── Compiles code (mvn clean compile)
+   └── Runs 41 automated unit & integration tests (mvn test)
+   └── Packages production executable JAR (target/medistock-1.0.0.jar)
+         │
+         ▼
+[4. Docker]
+   └── Packages runtime into container image (medistock:latest)
+   └── Deploys medistock-app container on port 8081
+   └── Mounts ./data:/app/data for persistent H2 medicine inventory
+   └── Verifies health status via /actuator/health
+```
 
 ---
 
@@ -217,18 +254,91 @@ minikube service medistock-service -n medistock
 
 ## ⚙️ Stage 5: CI/CD Pipeline with Jenkins
 
-The [`Jenkinsfile`](file:///c:/Users/3410/OneDrive/Desktop/MediStock/Jenkinsfile) defines an automated Declarative Pipeline with the following stages:
+MediStock includes a production-grade, declarative Jenkins CI/CD pipeline defined in [`Jenkinsfile`](file:///c:/Users/3410/OneDrive/Desktop/MediStock/Jenkinsfile). It is optimized to run on Windows 11 as well as Linux agents.
 
 ```
-[Checkout] ➔ [Test & Verify] ➔ [Package Application] ➔ [Build Docker Image] ➔ [Health Check] ➔ [Deploy to K8s]
+[Checkout] ➔ [Environment Validation] ➔ [Build] ➔ [Automated Testing] ➔ [Package] ➔ [Docker Validation & Build] ➔ [Final Status]
 ```
 
-1. **Checkout**: Pulls the latest commit from the Git repository.
-2. **Test & Verify**: Executes `./mvnw clean test` and publishes JUnit surefire test reports.
-3. **Package Application**: Builds the production-ready fat jar.
-4. **Build Docker Image**: Builds and tags `medistock:${BUILD_NUMBER}`.
-5. **Container Health Check**: Starts an ephemeral container and queries `http://localhost:8081/actuator/health` to verify that the application boots and reports status UP.
-6. **Deploy to Kubernetes**: Applies manifests and issues `kubectl set image` to update the running deployment.
+### 1. Pipeline Stages Overview
+
+| Stage | Action & Command | Artifacts & Outputs |
+|---|---|---|
+| **1. Checkout** | Clones code from GitHub (`main` branch) | Workspace repository code |
+| **2. Environment Validation** | Validates Java 17/21 runtime, Maven wrapper, and `pom.xml` | Environment diagnostics logged |
+| **3. Build** | Compiles application code (`mvnw.cmd clean compile`) | Compiled classes in `target/classes` |
+| **4. Automated Testing** | Runs 41 unit and integration tests (`mvnw.cmd test`) | Publishes JUnit XML (`target/surefire-reports/*.xml`) |
+| **5. Package** | Packages production fat JAR (`mvnw.cmd package -DskipTests`) | Archives `target/medistock-1.0.0.jar` |
+| **6. Docker Validation & Build** | Safely detects Docker daemon (`docker info`). Builds `medistock:${BUILD_NUMBER}` and `medistock:latest` | Tagged container images (gracefully skipped if daemon is inactive) |
+| **7. Final Status (`post`)** | Evaluates build outcome, displays summary, and archives outputs | Success/Failure status & reports |
+
+---
+
+### 2. Step-by-Step Jenkins Configuration Guide
+
+Follow these steps to set up the MediStock pipeline in your Jenkins Web UI (`http://localhost:8080`):
+
+#### Method A: Pipeline from Git SCM (Recommended for CI/CD)
+
+1. Open **Jenkins Dashboard** at [http://localhost:8080](http://localhost:8080).
+2. Click **New Item** in the left sidebar menu.
+3. Enter Item Name: `MediStock-CI` (or `MediStock-Pipeline`).
+4. Select **Pipeline** as the project type and click **OK**.
+5. Scroll down to the **Pipeline** configuration section:
+   - **Definition**: Select `Pipeline script from SCM`.
+   - **SCM**: Select `Git`.
+   - **Repository URL**: Enter `https://github.com/mounikabezawada/MediStock.git`.
+   - **Credentials**: Leave as `- none -` (public GitHub repository).
+   - **Branch Specifier**: Set to `*/main`.
+   - **Script Path**: Set to `Jenkinsfile`.
+   - Ensure **Lightweight checkout** is checked.
+6. Click **Save**.
+
+#### Method B: Direct Pipeline Script (Fast Local Setup)
+
+If you prefer pasting the pipeline script directly into Jenkins:
+1. Under **Pipeline** -> **Definition**, select `Pipeline script`.
+2. In the **Script** text area, paste the complete contents of [`Jenkinsfile`](file:///c:/Users/3410/OneDrive/Desktop/MediStock/Jenkinsfile).
+3. Click **Save**.
+
+---
+
+### 3. Running Builds and Viewing Results
+
+1. On the job page (`MediStock-CI`), click **Build Now** in the left sidebar.
+2. Monitor progress in the **Stage View** matrix:
+   - Green boxes indicate passed stages.
+   - Blue striped boxes indicate stages currently running.
+   - Red boxes indicate failed stages.
+3. Click on the build number (e.g. `#1`, `#2`) to open the build dashboard:
+   - **Console Output**: Click to view the full, real-time command logs.
+   - **Test Result**: Click to view the JUnit 5 test report showing 41 passed tests, execution duration, and pass rate (100%).
+   - **Build Artifacts**: Download `medistock-1.0.0.jar` directly from the build summary page.
+
+---
+
+### 4. Troubleshooting Common Jenkins Issues
+
+#### Issue 1: "No flow definition, cannot run" (Build #1 Failure)
+* **Root Cause**: The job was triggered when the Pipeline script text area was empty or before saving the script.
+* **Solution**: Ensure either Method A (SCM Git pointing to `Jenkinsfile`) or Method B (script pasted into text area) is saved before clicking **Build Now**.
+
+#### Issue 2: Docker Stage Skipped: "Docker engine is not currently running"
+* **Behavior**: The pipeline automatically detects when Docker Desktop is closed or when virtualization is disabled, and safely skips image creation without failing your Java build or tests.
+* **To Enable Docker Builds**:
+  1. Ensure Virtualization (VT-x or AMD-V) is enabled in your PC's BIOS/UEFI.
+  2. Open PowerShell as Administrator and run:
+     ```powershell
+     wsl --update
+     ```
+  3. Start **Docker Desktop** from the Windows Start menu.
+  4. Verify the engine is ready in PowerShell:
+     ```powershell
+     docker ps
+     ```
+  5. Trigger **Build Now** in Jenkins. Stage 6 will now automatically build and tag `medistock:${BUILD_NUMBER}`.
+
+---
 
 ---
 

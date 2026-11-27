@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  jenkins:
+    image: jenkins/jenkins:lts-jdk17
+    container_name: medistock-jenkins
+    restart: unless-stopped
+    privileged: true
+    user: root
+    ports:
+      # Jenkins Web Dashboard
+      - "8080:8080"
+      # Jenkins Inbound Agent Port
+      - "50000:50000"
+    environment:
+      - JAVA_OPTS=-Djenkins.install.runSetupWizard=true
+    volumes:
+      # Persistent Jenkins configurations, jobs, and plugins
+      - jenkins_home:/var/jenkins_home
+      # Mount host Docker socket to enable Docker builds inside Jenkins pipeline
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Mount Docker CLI binary from host (Linux environments)
+      - /usr/bin/docker:/usr/bin/docker:ro
+
+volumes:
+  jenkins_home:
+    name: medistock_jenkins_home

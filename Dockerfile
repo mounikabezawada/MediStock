@@ -1,44 +1,38 @@
-# Build Stage
-FROM maven:3.9.6-eclipse-temurin-17-alpine AS builder
-WORKDIR /workspace
-
-# Cache dependencies
-COPY pom.xml .
-RUN mvn dependency:go-offline -B
-
-# Copy source code and build production jar
-COPY src ./src
-RUN mvn clean package -DskipTests
-
-# Runtime Stage
+# ==============================================================================
+# Production Runtime with Eclipse Temurin JRE 17 (Alpine)
+# ==============================================================================
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 
-# Create non-root group and user for container security
+# Create non-root group and user for container security hardening
 RUN addgroup -S medistock && adduser -S medistock -G medistock
 
-# Create data directory for H2 persistent storage and grant permissions
+# Create directory for file-based H2 database persistence and assign ownership
 RUN mkdir -p /app/data && chown -R medistock:medistock /app
 
 # Switch to non-root user
 USER medistock:medistock
 
-# Copy compiled jar from builder stage
-COPY --from=builder --chown=medistock:medistock /workspace/target/*.jar app.jar
+# Copy compiled Spring Boot executable JAR directly from host target/ directory
+COPY --chown=medistock:medistock target/*.jar app.jar
 
-# Expose standard Spring Boot HTTP port
-EXPOSE 8080
+# Configure default server port (8081 matches local MediStock configuration)
+ENV SERVER_PORT=8081
 
-# Configure persistent volume mount point
+# Expose application port
+EXPOSE 8081
+
+# Configure persistent volume mount point for H2 database
 VOLUME /app/data
 
-# Actuator Healthcheck for standalone Docker containers
+# Container Health Check via Spring Boot Actuator
 HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:8080/actuator/health || exit 1
+  CMD wget --no-verbose --tries=1 --spider http://localhost:${SERVER_PORT}/actuator/health || exit 1
 
-# Launch Spring Boot with container-aware JVM settings
+# Launch Spring Boot with container-optimized JVM memory limits
 ENTRYPOINT ["java", \
   "-XX:+UseContainerSupport", \
   "-XX:MaxRAMPercentage=75.0", \
   "-Djava.security.egd=file:/dev/./urandom", \
-  "-jar", "app.jar"]
+  "-jar", \
+  "app.jar"]
