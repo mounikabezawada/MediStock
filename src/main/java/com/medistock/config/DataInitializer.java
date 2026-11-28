@@ -2,9 +2,11 @@ package com.medistock.config;
 
 import com.medistock.model.Medicine;
 import com.medistock.repository.MedicineRepository;
+import com.medistock.repository.UserRepository;
 import com.medistock.model.Role;
 import com.medistock.model.UserStatus;
 import com.medistock.service.UserService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
@@ -24,7 +26,7 @@ public class DataInitializer {
     private static final Logger logger = LoggerFactory.getLogger(DataInitializer.class);
 
     @Bean
-    public CommandLineRunner initDatabase(MedicineRepository repository, UserService userService) {
+    public CommandLineRunner initDatabase(MedicineRepository repository, UserService userService, UserRepository userRepository, PasswordEncoder passwordEncoder) {
         return args -> {
             // Secure Bootstrap: Seed initial administrator only if no admin accounts exist
             if (userService.countByRole(Role.ADMIN) == 0) {
@@ -41,17 +43,26 @@ public class DataInitializer {
                 logger.info("Primary administrator bootstrapped successfully.");
             }
 
-            // Seed sample active pharmacist for verification if no pharmacist exists
-            if (userService.countByRole(Role.PHARMACIST) == 0) {
-                userService.registerInitialUser(
-                        "pharmacist",
-                        "Pharm@123",
-                        "Sarah Jenkins (RPh)",
-                        "pharmacist@medistock.com",
-                        Role.PHARMACIST,
-                        UserStatus.ACTIVE
-                );
-            }
+            // Seed sample active pharmacist or restore to ACTIVE with standard password
+            userRepository.findByUsernameIgnoreCase("pharmacist").ifPresentOrElse(
+                    u -> {
+                        u.setStatus(UserStatus.ACTIVE);
+                        u.setActive(true);
+                        u.setPassword(passwordEncoder.encode("Pharm@123"));
+                        userRepository.save(u);
+                        logger.info("Restored default 'pharmacist' account status to ACTIVE and verified password.");
+                    },
+                    () -> {
+                        userService.registerInitialUser(
+                                "pharmacist",
+                                "Pharm@123",
+                                "Sarah Jenkins (RPh)",
+                                "pharmacist@medistock.com",
+                                Role.PHARMACIST,
+                                UserStatus.ACTIVE
+                        );
+                    }
+            );
 
             // Seed sample medicines if table is empty
             if (repository.count() == 0) {

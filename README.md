@@ -2,7 +2,10 @@
 
 A production-grade, beginner-friendly pharmacy inventory management application built with **Java 17, Spring Boot 3.x, Thymeleaf, Spring Data JPA, H2 Database, Docker, Jenkins, and Kubernetes (Minikube)**.
 
-> 📖 **Comprehensive Project & DevOps Guide**: For a detailed breakdown of how MediStock was built, its full technology stack, and how **Git, Maven, Jenkins, and Docker** connect end-to-end, see [`PROJECT_DOCUMENTATION.md`](file:///c:/Users/3410/OneDrive/Desktop/MediStock/PROJECT_DOCUMENTATION.md).
+> 📑 **Documentation & Project Reports**:
+> - 📘 **[MediStock DevOps Project Report (PDF)](docs/MediStock_DevOps_Report.pdf)**: Complete 26-page academic & technical project documentation.
+> - 📗 **[MediStock Libraries & System Requirements (PDF)](docs/medistock_library.pdf)**: Comprehensive specification of installed libraries, runtime dependencies, and system requirements.
+> - 📖 **[Comprehensive Project & DevOps Guide (Markdown)](PROJECT_DOCUMENTATION.md)**: Deep dive into the architecture, CI/CD pipeline, and deployment guide.
 
 ---
 
