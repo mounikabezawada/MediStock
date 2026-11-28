@@ -5,6 +5,8 @@ A production-grade, beginner-friendly pharmacy inventory management application 
 > 📑 **Documentation & Project Reports**:
 > - 📘 **[MediStock DevOps Project Report (PDF)](docs/MediStock_DevOps_Report.pdf)**: Complete 26-page academic & technical project documentation.
 > - 📗 **[MediStock Libraries & System Requirements (PDF)](docs/medistock_library.pdf)**: Comprehensive specification of installed libraries, runtime dependencies, and system requirements.
+> - 🗄️ **[Database Architecture & H2 Console Guide](docs/DATABASE_GUIDE.md)**: Localhost database access, schema reference, and viva demonstration queries.
+> - 📜 **[Database Schema & SQL Script](docs/database_schema.sql)**: Raw SQL DDL and verification queries.
 > - 📖 **[Comprehensive Project & DevOps Guide (Markdown)](PROJECT_DOCUMENTATION.md)**: Deep dive into the architecture, CI/CD pipeline, and deployment guide.
 
 ---
@@ -135,10 +137,49 @@ Open your web browser and navigate to:
 - **MediStock Dashboard**: [http://localhost:8081/medicines](http://localhost:8081/medicines)
 - **User & Approval Management (Admin Only)**: [http://localhost:8081/users](http://localhost:8081/users)
 - **Actuator Health Check**: [http://localhost:8081/actuator/health](http://localhost:8081/actuator/health)
-- **H2 Local Console**: [http://localhost:8081/h2-console](http://localhost:8081/h2-console)
+- **H2 Local Database Console**: [http://localhost:8081/h2-console](http://localhost:8081/h2-console)
+  - Driver Class: `org.h2.Driver`
   - JDBC URL: `jdbc:h2:file:./data/medistockdb`
   - User: `sa`
-  - Password: *(leave blank)*
+  - Password: *(leave blank / empty)*
+
+---
+
+## 🗄️ Database Management & Localhost H2 Console
+
+MediStock includes a built-in browser-based **H2 Database Console** for live inspection of database tables, records, schema structure, and SQL testing:
+
+- **Web Console URL**: [http://localhost:8081/h2-console](http://localhost:8081/h2-console)
+- **Driver Class**: `org.h2.Driver`
+- **JDBC Connection URL**: `jdbc:h2:file:./data/medistockdb`
+- **User Name**: `sa`
+- **Password**: *(leave blank / empty)*
+- **Physical Storage Location**: [`./data/medistockdb.mv.db`](data/) (persistent file-based disk storage)
+
+### Live Database Tables:
+1. **`MEDICINES`**: Stores batch number, chemical category, unit price, stock count, safety reorder thresholds, and expiration dates.
+2. **`USERS`**: Stores staff accounts with BCrypt-hashed passwords and RBAC roles (`ROLE_ADMIN`, `ROLE_PHARMACIST`).
+
+### Common Verification SQL Queries:
+```sql
+-- View all inventory records
+SELECT * FROM MEDICINES;
+
+-- View user accounts and verify BCrypt encryption
+SELECT ID, USERNAME, EMAIL, ROLE, STATUS FROM USERS;
+
+-- Query low-stock medicines (triggers red dashboard alert)
+SELECT NAME, BATCH_NUMBER, QUANTITY, MIN_STOCK_THRESHOLD 
+FROM MEDICINES 
+WHERE QUANTITY <= MIN_STOCK_THRESHOLD;
+
+-- Query expired medicines
+SELECT NAME, BATCH_NUMBER, EXPIRY_DATE 
+FROM MEDICINES 
+WHERE EXPIRY_DATE < CURRENT_DATE;
+```
+
+> 📖 **Full Database Reference**: For the complete guide on schema DDL, Docker volume persistence, and viva questions, see the **[Database Guide](docs/DATABASE_GUIDE.md)** and **[database_schema.sql](docs/database_schema.sql)**.
 
 ---
 

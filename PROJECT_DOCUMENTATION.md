@@ -42,7 +42,7 @@ A complete architectural and operational guide to **MediStock**, a pharmacy inve
 | **Web MVC & Templating** | Spring MVC & Thymeleaf | 3.3.4 | Server-side HTML UI rendering with dynamic fragments and role-based tags |
 | **Security & Auth** | Spring Security | 6.3.3 | BCrypt password hashing, session management, CSRF protection, and RBAC |
 | **Persistence / ORM** | Spring Data JPA & Hibernate | 3.3.4 | Object-Relational Mapping and repository abstractions |
-| **Database** | H2 Database Engine | 2.2.224 | Lightweight, file-based relational database (`./data/medistockdb.mv.db`) |
+| **Database** | H2 Database Engine | 2.2.224 | Lightweight, file-based relational database ([`./data/medistockdb.mv.db`](data/)) with Web Console ([`DATABASE_GUIDE.md`](docs/DATABASE_GUIDE.md)) |
 | **Observability** | Spring Boot Actuator | 3.3.4 | Health checks (`/actuator/health`), metrics, and container readiness probes |
 | **Frontend Styling** | Bootstrap 5 & Bootstrap Icons | 5.3.3 | Responsive grid, interactive modals, alerts, and dashboards |
 | **Source Control** | Git & GitHub | 2.x | Distributed version control and remote code repository |
